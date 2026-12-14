@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "tables": {
+    "schedules": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "wallet",
+          "type": "string"
+        },
+        {
+          "name": "start_day",
+          "type": "integer"
+        },
+        {
+          "name": "end_day",
+          "type": "integer"
+        },
+        {
+          "name": "start_time",
+          "type": "string"
+        },
+        {
+          "name": "end_time",
+          "type": "string"
+        },
+        {
+          "name": "amount",
+          "type": "integer"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        }
+      ]
+    },
+    "appointments": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "schedule",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "email",
+          "type": "string"
+        },
+        {
+          "name": "info",
+          "type": "string"
+        },
+        {
+          "name": "start_time",
+          "type": "string"
+        },
+        {
+          "name": "end_time",
+          "type": "string"
+        },
+        {
+          "name": "paid",
+          "type": "boolean"
+        },
+        {
+          "name": "amount_msat",
+          "type": "integer"
+        },
+        {
+          "name": "wallet",
+          "type": "string"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        }
+      ]
+    },
+    "blocks": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "schedule",
+          "type": "string"
+        },
+        {
+          "name": "start_time",
+          "type": "string"
+        },
+        {
+          "name": "end_time",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

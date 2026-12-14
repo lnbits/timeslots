@@ -1,0 +1,285 @@
+{
+  "id": "timeslots",
+  "name": "Time Slots",
+  "short_description": "Create schedules and accept Lightning payments for 30-minute appointments.",
+  "tile": "/ext-assets/timeslots/assets/icon.png",
+  "version": "0.1.0",
+  "min_lnbits_version": "1.7.1",
+  "extension_type": "wasm",
+  "contributors": [
+    {
+      "name": "talvasconcelos",
+      "uri": "https://github.com/talvasconcelos",
+      "role": "Developer"
+    }
+  ],
+  "license": "MIT",
+  "wasm": {
+    "module": "wasm/timeslots.wasm",
+    "wit": "wasm/timeslots.wit",
+    "world": "timeslots",
+    "exports": [
+      {
+        "name": "options",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "schedules",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "create-schedule",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "update-schedule",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-schedule",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "display",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "appointments",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "book",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "purge",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "check",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "slots",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "block",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "unavailable",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "unblock",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "record-payment",
+        "visibility": "event",
+        "sync": true
+      }
+    ]
+  },
+  "events": {
+    "onInvoicePaid": "record-payment"
+  },
+  "ui_routes": [
+    {
+      "path": "/timeslots",
+      "auth": "user",
+      "entrypoint": "ui/index.html"
+    },
+    {
+      "path": "/timeslots/{schedule}",
+      "auth": "public",
+      "entrypoint": "ui/index.html",
+      "path_params": {
+        "schedule": "schedule"
+      }
+    }
+  ],
+  "api_routes": [
+    {
+      "method": "GET",
+      "path": "/options",
+      "export": "options",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/schedule",
+      "export": "schedules",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/schedule",
+      "export": "create-schedule",
+      "auth": "user"
+    },
+    {
+      "method": "PUT",
+      "path": "/schedule/{schedule}",
+      "export": "update-schedule",
+      "auth": "user",
+      "path_params": {
+        "schedule": "schedule"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/schedule/{schedule}",
+      "export": "delete-schedule",
+      "auth": "user",
+      "path_params": {
+        "schedule": "schedule"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/schedule/{schedule}",
+      "export": "display",
+      "auth": "public",
+      "path_params": {
+        "schedule": "schedule"
+      },
+      "ownerContext": {
+        "table": "schedules",
+        "idParam": "schedule"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/appointment",
+      "export": "appointments",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/appointment",
+      "export": "book",
+      "auth": "public",
+      "ownerContext": {
+        "table": "schedules",
+        "idParam": "schedule"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/appointment/purge/{schedule}",
+      "export": "purge",
+      "auth": "public",
+      "path_params": {
+        "schedule": "schedule"
+      },
+      "ownerContext": {
+        "table": "schedules",
+        "idParam": "schedule"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/appointment/{schedule}/{hash}",
+      "export": "check",
+      "auth": "public",
+      "path_params": {
+        "schedule": "schedule",
+        "hash": "hash"
+      },
+      "ownerContext": {
+        "table": "schedules",
+        "idParam": "schedule"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/appointment/{schedule}",
+      "export": "slots",
+      "auth": "public",
+      "path_params": {
+        "schedule": "schedule"
+      },
+      "ownerContext": {
+        "table": "schedules",
+        "idParam": "schedule"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/unavailable",
+      "export": "block",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/unavailable/{schedule}",
+      "export": "unavailable",
+      "auth": "public",
+      "path_params": {
+        "schedule": "schedule"
+      },
+      "ownerContext": {
+        "table": "schedules",
+        "idParam": "schedule"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/unavailable/{schedule}/{block}",
+      "export": "unblock",
+      "auth": "user",
+      "path_params": {
+        "schedule": "schedule",
+        "block": "block"
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "id": "ext.storage.read",
+      "description": "Read owner-scoped schedules, appointments and dates off."
+    },
+    {
+      "id": "ext.storage.write",
+      "description": "Manage schedules, appointments and dates off."
+    },
+    {
+      "id": "wallet.list",
+      "description": "Select an owned receiving wallet."
+    },
+    {
+      "id": "utils.basic",
+      "description": "Load supported currencies and validate invoice amounts."
+    },
+    {
+      "id": "wallet.create_invoice_public",
+      "description": "Invoice the fee set by the schedule owner.",
+      "policies": [
+        {
+          "table": "schedules",
+          "wallet_field": "wallet"
+        }
+      ]
+    },
+    {
+      "id": "wallet.invoice_status",
+      "description": "Verify payment for the specific schedule before confirming an appointment."
+    }
+  ]
+}
