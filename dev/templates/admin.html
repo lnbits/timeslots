@@ -1,0 +1,361 @@
+<div class="row q-col-gutter-md">
+  <div class="col-12 col-md-8 col-lg-7 q-gutter-y-md">
+    <q-card>
+      <q-card-section>
+        <q-btn unelevated color="primary" @click="formDialog.show = true"
+          >New schedule</q-btn
+        >
+      </q-card-section>
+    </q-card>
+
+    <q-card>
+      <q-card-section>
+        <div class="row items-center no-wrap q-mb-md">
+          <div class="col">
+            <h5 class="text-subtitle1 q-my-none">Schedules</h5>
+          </div>
+          <div class="col-auto">
+            <q-btn flat color="grey" @click="exportCSV">Export to CSV</q-btn>
+          </div>
+        </div>
+        <q-table
+          dense
+          flat
+          :rows="schedules"
+          row-key="id"
+          :columns="schedulesTable.columns"
+          v-model:pagination="schedulesTable.pagination"
+        >
+          <template v-slot:header="props">
+            <q-tr :props="props">
+              <q-th auto-width></q-th>
+              <q-th auto-width></q-th>
+              <q-th auto-width></q-th>
+              <q-th auto-width></q-th>
+              <q-th v-for="col in props.cols" :key="col.name" :props="props">
+                {{ col.label }}
+              </q-th>
+            </q-tr>
+          </template>
+          <template v-slot:body="props">
+            <q-tr :props="props">
+              <q-td auto-width>
+                <q-btn
+                  size="sm"
+                  color="accent"
+                  round
+                  dense
+                  @click="scheduleDialogFn(props.row)"
+                  icon="settings_applications"
+                />
+              </q-td>
+              <q-td auto-width>
+                <q-btn
+                  unelevated
+                  dense
+                  size="xs"
+                  icon="launch"
+                  :color="($q.dark.isActive) ? 'grey-7' : 'grey-5'"
+                  @click="open(props.row.displayUrl)"
+                ></q-btn>
+              </q-td>
+              <q-td auto-width>
+                <q-btn
+                  flat
+                  dense
+                  size="xs"
+                  @click="updateDialog(props.row.id)"
+                  icon="edit"
+                  color="cyan"
+                ></q-btn>
+              </q-td>
+              <q-td auto-width>
+                <q-btn
+                  flat
+                  dense
+                  size="xs"
+                  @click="deleteSchedule(props.row.id)"
+                  icon="cancel"
+                  color="pink"
+                ></q-btn>
+              </q-td>
+              <q-td v-for="col in props.cols" :key="col.name" :props="props">
+                {{ col.value }}
+              </q-td>
+            </q-tr>
+          </template>
+        </q-table>
+      </q-card-section>
+    </q-card>
+    <q-card>
+      <q-card-section>
+        <div class="row items-center no-wrap q-mb-md">
+          <div class="col">
+            <h5 class="text-subtitle1 q-my-none">Appointments</h5>
+          </div>
+        </div>
+      </q-card-section>
+      <q-card-section>
+        <q-table
+          dense
+          flat
+          :rows="appointments"
+          row-key="id"
+          :columns="appointmentsTable.columns"
+          v-model:pagination="appointmentsTable.pagination"
+        >
+          <template v-slot:header="props">
+            <q-tr :props="props">
+              <q-th auto-width></q-th>
+              <q-th v-for="col in props.cols" :key="col.name" :props="props">
+                {{ col.label }}
+              </q-th>
+            </q-tr>
+          </template>
+          <template v-slot:body="props">
+            <q-tr :props="props">
+              <q-td auto-width>
+                <q-btn
+                  size="sm"
+                  color="accent"
+                  round
+                  dense
+                  @click="props.expand = !props.expand"
+                  :icon="props.expand ? 'remove' : 'add'"
+                />
+              </q-td>
+              <q-td v-for="col in props.cols" :key="col.name" :props="props">
+                {{ col.value }}
+              </q-td>
+            </q-tr>
+            <q-tr v-show="props.expand" :props="props">
+              <q-td colspan="100%">
+                <div v-if="props.row.email" class="text-left">
+                  Email: {{ props.row.email }}
+                </div>
+                <div v-if="props.row.info" class="text-left">
+                  Subject: {{ props.row.info }}
+                </div>
+              </q-td>
+            </q-tr>
+          </template>
+        </q-table>
+      </q-card-section>
+    </q-card>
+  </div>
+
+  <div class="col-12 col-md-4 col-lg-5 q-gutter-y-md">
+    <q-card>
+      <q-card-section>
+        <h6 class="text-subtitle1 q-my-none">LNbits LN Calendar extension</h6>
+      </q-card-section>
+      <q-card-section class="q-pa-none">
+        <q-separator></q-separator>
+        <q-list>
+          <q-expansion-item
+            group="extras"
+            icon="swap_vertical_circle"
+            label="API info"
+            :content-inset-level="0.5"
+          >
+            <q-card flat class="q-mb-md">
+              <q-card-section>
+                <h5 class="text-subtitle1 q-my-none">
+                  LN Calendar: A scheduling extension that lets you schedule
+                  blocks of time on your calendar and get paid in Bitcoin.
+                </h5>
+                <p>
+                  Allow users to book time slots on your calendar and get paid
+                  in sats. Like Calendly, but with Bitcoin... and better!
+                  <br />
+                  <small class="q-mt-sm">
+                    Created by,
+                    <a
+                      class="text-secondary"
+                      href="#"
+                      @click.prevent="open('https://github.com/talvasconcelos')"
+                      >Tiago Vasconcelos</a
+                    ></small
+                  >
+                </p>
+              </q-card-section>
+            </q-card>
+            <q-btn
+              flat
+              label="Swagger API"
+              @click="open('/docs#/Time%20Slots')"
+              class="q-mb-md"
+            ></q-btn>
+          </q-expansion-item>
+        </q-list>
+      </q-card-section>
+    </q-card>
+  </div>
+
+  <q-dialog v-model="formDialog.show" position="top" @hide="resetForm">
+    <q-card class="q-pa-lg q-pt-xl lnbits__dialog-card">
+      <div class="q-gutter-md">
+        <q-select
+          filled
+          dense
+          emit-value
+          map-options
+          v-model="formDialog.data.wallet"
+          :options="wallets"
+          label="Wallet *"
+        >
+        </q-select>
+        <q-input
+          filled
+          dense
+          v-model.trim="formDialog.data.name"
+          type="text"
+          label="My availability *"
+        ></q-input>
+
+        <div class="row">
+          <q-select
+            class="col-12 col-sm-6 q-pr-sm"
+            filled
+            dense
+            map-options
+            emit-value
+            v-model="formDialog.data.start_day"
+            :options="weekdays"
+            label="Weekday start *"
+          >
+          </q-select>
+          <q-select
+            class="col-12 col-sm-6"
+            filled
+            dense
+            map-options
+            emit-value
+            v-model="formDialog.data.end_day"
+            :options="weekdays"
+            label="Weekday end *"
+          >
+          </q-select>
+        </div>
+
+        <div class="row">
+          <q-input
+            class="col-12 col-sm-6 q-pr-sm"
+            filled
+            dense
+            v-model="formDialog.data.start_time"
+            type="time"
+            label="Time start *"
+            ><template v-slot:after>
+              <q-icon round dense flat name="schedule" class="cursor-pointer"
+                ><q-popup-proxy transition-show="scale" transition-hide="scale">
+                  <q-time
+                    v-model="formDialog.data.start_time"
+                    :format24h="formDialog.timeFormat24"
+                  >
+                    <div class="row items-center justify-end q-gutter-sm">
+                      <q-toggle
+                        class="col-12"
+                        v-model="formDialog.timeFormat24"
+                        label="24h format"
+                      ></q-toggle>
+                      <q-btn
+                        label="Cancel"
+                        color="primary"
+                        flat
+                        v-close-popup
+                      ></q-btn>
+                      <q-btn
+                        label="OK"
+                        color="primary"
+                        flat
+                        v-close-popup
+                      ></q-btn>
+                    </div>
+                  </q-time> </q-popup-proxy
+              ></q-icon> </template
+          ></q-input>
+          <q-input
+            class="col-12 col-sm-6"
+            filled
+            dense
+            v-model="formDialog.data.end_time"
+            type="time"
+            label="Time end *"
+            ><template v-slot:after>
+              <q-icon round dense flat name="schedule" class="cursor-pointer"
+                ><q-popup-proxy transition-show="scale" transition-hide="scale">
+                  <q-time
+                    v-model="formDialog.data.end_time"
+                    :format24h="formDialog.timeFormat24"
+                  >
+                    <div class="row items-center justify-end q-gutter-sm">
+                      <q-toggle
+                        class="col-12"
+                        v-model="formDialog.timeFormat24"
+                        label="24h format"
+                      ></q-toggle>
+                      <q-btn
+                        label="Cancel"
+                        color="primary"
+                        flat
+                        v-close-popup
+                      ></q-btn>
+                      <q-btn
+                        label="OK"
+                        color="primary"
+                        flat
+                        v-close-popup
+                      ></q-btn>
+                    </div>
+                  </q-time> </q-popup-proxy
+              ></q-icon> </template
+          ></q-input>
+        </div>
+        <div class="row">
+          <div class="col-12 col-sm-6 q-pr-sm">
+            <q-input
+              filled
+              dense
+              v-model.number="formDialog.data.amount"
+              type="number"
+              label="Amount *"
+              hint="How much to pay for an appointment"
+            ></q-input>
+          </div>
+          <div class="col-12 col-sm-6">
+            <q-select
+              filled
+              dense
+              emit-value
+              v-model="formDialog.data.currency"
+              :options="currencyOptions"
+              label="Currency *"
+            ></q-select>
+          </div>
+        </div>
+
+        <div class="row q-mt-lg">
+          <q-btn
+            unelevated
+            color="primary"
+            :disable="formDialog.data.amount == null || formDialog.data.amount < 1 || formDialog.data.name == null || formDialog.data.wallet == null"
+            type="button"
+            @click="sendFormData"
+            :loading="saving"
+            :label="formDialog.data.id ? 'Update schedule' : 'Create schedule'"
+          ></q-btn>
+          <q-btn v-close-popup flat color="grey" class="q-ml-auto"
+            >Cancel</q-btn
+          >
+        </div>
+      </div>
+    </q-card>
+  </q-dialog>
+  <q-dialog v-model="scheduleDialog.show" persistent>
+    <schedule-details
+      :schedule="scheduleDialog.data"
+      :appointments="appointments.filter(a => a.schedule == scheduleDialog.data.id)"
+    ></schedule-details>
+  </q-dialog>
+</div>

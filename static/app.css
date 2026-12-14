@@ -1,0 +1,50 @@
+body {
+  background: transparent !important;
+}
+#timeslots {
+  padding: 24px;
+}
+.details {
+  min-height: 60vh;
+  width: 700px;
+  max-width: 80vw;
+}
+.detail-panel {
+  min-height: 50vh;
+}
+.times {
+  max-height: 50vh;
+}
+canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+@media (max-width: 599px) {
+  .details {
+    max-width: 96vw;
+    padding: 8px;
+  }
+  .details .q-tab-panel,
+  .details .q-pa-md {
+    padding: 4px;
+  }
+}
+@media (min-width: 1200px) {
+  #timeslots > .row:not(.justify-center) > .col-lg-7 {
+    width: 58.3333%;
+  }
+  #timeslots > .row:not(.justify-center) > .col-lg-5 {
+    width: 41.6667%;
+  }
+}
+@media (max-width: 599px) {
+  #timeslots {
+    padding: 24px 16px;
+  }
+  .q-date {
+    min-width: 0;
+  }
+}
+.body--light #timeslots .q-card {
+  background-color: rgba(255, 255, 255, 0.88);
+}
