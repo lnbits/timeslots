@@ -3,7 +3,7 @@
   "name": "Time Slots",
   "short_description": "Create schedules and accept Lightning payments for 30-minute appointments.",
   "tile": "/ext-assets/timeslots/assets/icon.png",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "min_lnbits_version": "1.7.1",
   "extension_type": "wasm",
   "contributors": [
@@ -13,6 +13,7 @@
       "role": "Developer"
     }
   ],
+  "warning": "Requires LNbits dev 2b9cbbbd4a6a179c1669b3efc7d209251c32fa5d for storage transactions.",
   "license": "MIT",
   "wasm": {
     "module": "wasm/timeslots.wasm",
@@ -258,6 +259,10 @@
     {
       "id": "ext.storage.write",
       "description": "Manage schedules, appointments and dates off."
+    },
+    {
+      "id": "ext.storage.transaction",
+      "description": "Reserve each slot with its invoice and delete schedules with their dependent records."
     },
     {
       "id": "wallet.list",

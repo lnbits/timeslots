@@ -3,7 +3,7 @@ use chrono::{Datelike, Duration, NaiveDate, NaiveTime, Timelike};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, PartialEq)]
 pub struct Schedule {
     #[serde(default)]
     pub id: String,
@@ -50,6 +50,13 @@ impl Schedule {
             v["wallet"] = self.wallet.clone().into()
         }
         v
+    }
+
+    pub fn verify_invoice_source(&self, original: &Schedule) -> Result<()> {
+        if self != original {
+            return Err("Schedule changed. Please select your slot again.");
+        }
+        Ok(())
     }
 
     pub fn validate_booking(

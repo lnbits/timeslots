@@ -35,13 +35,27 @@ pub fn delete_schedule(v: Value) -> Result {
             return Err("Wait for pending invoices to settle or expire.");
         }
     }
-    for a in records {
-        remove("appointments", &a.id)?
-    }
-    for b in blocks(&s.id)? {
-        remove("blocks", &b.id)?
-    }
-    remove("schedules", &s.id)?;
+    transaction(|tx| {
+        let tx = Some(tx);
+        let current: Schedule = get_in("schedules", &s.id, tx)?;
+        current.verify_invoice_source(&s)?;
+        let appointments = list_in::<Appointment>("appointments", json!({"schedule":s.id}), tx)?;
+        // Both pages are sorted by ID. Only delete the invoices checked above.
+        if !appointments
+            .iter()
+            .map(|a| &a.id)
+            .eq(records.iter().map(|a| &a.id))
+        {
+            return Err("Bookings changed. Please try again.");
+        }
+        for a in appointments {
+            remove_in("appointments", &a.id, tx)?;
+        }
+        for b in list_in::<Block>("blocks", json!({"schedule":s.id}), tx)? {
+            remove_in("blocks", &b.id, tx)?;
+        }
+        remove_in("schedules", &s.id, tx)
+    })?;
     Ok(Value::Null)
 }
 pub fn display(v: Value) -> Result {
@@ -65,12 +79,23 @@ pub fn book(v: Value) -> Result {
     let a = Appointment {
         id: hash,
         request,
-        wallet: s.wallet,
+        wallet: s.wallet.clone(),
         amount_msat,
         created,
         paid: false,
     };
-    set("appointments", &a)?;
+    transaction(|tx| {
+        let tx = Some(tx);
+        let current: Schedule = get_in("schedules", &s.id, tx)?;
+        current.verify_invoice_source(&s)?;
+        if lookup::<Appointment>("appointments", &a.id, tx)?.is_some() {
+            return Err("Duplicate invoice.");
+        }
+        let blocks = list_in("blocks", json!({"schedule":s.id}), tx)?;
+        let bookings = list_in("appointments", json!({"schedule":s.id}), tx)?;
+        current.validate_booking(&a.request, &blocks, &bookings, now())?;
+        set_in("appointments", &a, tx)
+    })?;
     Ok(json!({"payment_hash":a.id,"payment_request":pr}))
 }
 pub fn purge(v: Value) -> Result {
@@ -105,11 +130,13 @@ pub fn slots(v: Value) -> Result {
     ))
 }
 pub fn block(v: Value) -> Result {
-    schedule(&v)?;
     let mut b: Block = parse(v)?;
     b.validate()?;
     b.id = id("block");
-    set("blocks", &b)?;
+    transaction(|tx| {
+        get_in::<Schedule>("schedules", &b.schedule, Some(tx))?;
+        set_in("blocks", &b, Some(tx))
+    })?;
     Ok(json!(b))
 }
 pub fn unavailable(v: Value) -> Result {

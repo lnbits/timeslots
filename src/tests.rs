@@ -124,3 +124,21 @@ fn failed_invoice_cleanup() {
     a.paid = true;
     assert!(!a.may_purge(true, false, 87400))
 }
+
+#[test]
+fn booking_requires_the_same_schedule_after_invoice_creation() {
+    let original = schedule();
+    original.verify_invoice_source(&original).unwrap();
+    for (field, value) in [
+        ("id", json!("other")),
+        ("amount", json!(43)),
+        ("currency", json!("USD")),
+        ("wallet", json!("bob")),
+        ("end_time", json!("09:00")),
+    ] {
+        let mut changed = json!(original);
+        changed[field] = value;
+        let current: Schedule = parse(changed).unwrap();
+        assert!(current.verify_invoice_source(&original).is_err());
+    }
+}

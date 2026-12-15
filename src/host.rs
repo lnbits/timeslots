@@ -17,17 +17,35 @@ pub fn now() -> u64 {
 }
 
 pub fn get<T: DeserializeOwned>(table: &str, id: &str) -> Result<T> {
+    get_in(table, id, None)
+}
+
+pub fn get_in<T: DeserializeOwned>(table: &str, id: &str, tx_id: Option<&str>) -> Result<T> {
+    lookup(table, id, tx_id)?.ok_or("Record not found.")
+}
+pub fn lookup<T: DeserializeOwned>(
+    table: &str,
+    id: &str,
+    tx_id: Option<&str>,
+) -> Result<Option<T>> {
     let row = wit::storage_get(&wit::StorageGetRequest {
+        tx_id: tx_id.map(str::to_owned),
         table: table.into(),
         id: id.into(),
     });
-    serde_json::from_str(&row.data_json.ok_or("Record not found.")?)
-        .map_err(|_| "Invalid stored row.")
+    row.data_json
+        .map(|data| serde_json::from_str(&data).map_err(|_| "Invalid stored row."))
+        .transpose()
 }
 
 pub fn set(table: &str, row: &impl Serialize) -> Result<()> {
+    set_in(table, row, None)
+}
+
+pub fn set_in(table: &str, row: &impl Serialize, tx_id: Option<&str>) -> Result<()> {
     let data_json = serde_json::to_string(row).map_err(|_| "Invalid row.")?;
     if !wit::storage_set(&wit::StorageSetRequest {
+        tx_id: tx_id.map(str::to_owned),
         table: table.into(),
         data_json,
     })
@@ -39,7 +57,12 @@ pub fn set(table: &str, row: &impl Serialize) -> Result<()> {
 }
 
 pub fn remove(table: &str, id: &str) -> Result<()> {
+    remove_in(table, id, None)
+}
+
+pub fn remove_in(table: &str, id: &str, tx_id: Option<&str>) -> Result<()> {
     if !wit::storage_delete(&wit::StorageDeleteRequest {
+        tx_id: tx_id.map(str::to_owned),
         table: table.into(),
         id: id.into(),
     })
@@ -51,9 +74,18 @@ pub fn remove(table: &str, id: &str) -> Result<()> {
 }
 
 pub fn list<T: DeserializeOwned>(table: &str, filters: Value) -> Result<Vec<T>> {
+    list_in(table, filters, None)
+}
+
+pub fn list_in<T: DeserializeOwned>(
+    table: &str,
+    filters: Value,
+    tx_id: Option<&str>,
+) -> Result<Vec<T>> {
     let mut rows = Vec::new();
     loop {
         let page = wit::storage_get_paginated(&wit::StoragePaginatedRequest {
+            tx_id: tx_id.map(str::to_owned),
             table: table.into(),
             filters_json: filters.to_string(),
             search: String::new(),
@@ -118,4 +150,16 @@ pub fn status(hash: &str, source: &str) -> wit::InvoiceStatusResponse {
         payment_hash: hash.into(),
         source_id: source.into(),
     })
+}
+
+pub fn transaction<T>(op: impl FnOnce(&str) -> Result<T>) -> Result<T> {
+    let tx = wit::storage_start_transaction();
+    match op(&tx.tx_id) {
+        Ok(value) if wit::storage_commit_transaction(&tx).ok => Ok(value),
+        Ok(_) => Err("Storage commit failed."),
+        Err(error) => {
+            wit::storage_rollback_transaction(&tx);
+            Err(error)
+        }
+    }
 }
