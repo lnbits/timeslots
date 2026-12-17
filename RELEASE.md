@@ -1,7 +1,7 @@
-# Time Slots 0.1.1
+# Time Slots 0.1.2
 
 A Rust WASM migration of [LNCalendar](https://github.com/lnbits/lncalendar). Set recurring hours, block dates, share a public calendar and collect a Lightning invoice per appointment. This is a fresh installation without Python data migration.
 
-Approve the new ext.storage.transaction permission. Reservations recheck availability and the invoice source before returning a payment request. Deleting a schedule now removes its bookings and blocked dates in the same transaction.
+Approve the ext.storage.transaction permission. Reservations recheck availability and the invoice source before returning a payment request. Deleting a schedule removes its bookings and blocked dates in the same transaction.
 
-Requires LNbits [dev 2b9cbbbd4a6a179c1669b3efc7d209251c32fa5d](https://github.com/lnbits/lnbits/commit/2b9cbbbd4a6a179c1669b3efc7d209251c32fa5d). The published v1.7.1 lacks the required host APIs. Download `timeslots-0.1.1.zip` and verify it against `SHA256SUMS` before installation.
+This patch raises the minimum LNbits version to **1.8.0-rc1** for atomic reservations and invoice status checks. Tested against core [b8e160f74](https://github.com/lnbits/lnbits/commit/b8e160f74de0118bc2e0e25f7b905000c059d0a8). Download `timeslots-0.1.2.zip` and verify it against `SHA256SUMS` before installation.
